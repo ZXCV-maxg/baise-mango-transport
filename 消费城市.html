@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026百色芒果消费城市动态流向（仅标注城市名）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#ffffff;color:#222;font-family:"Microsoft Yahei",sans-serif;}
+#flow-map{width:100vw;height:92vh;position:relative;}
+h1{text-align:center;padding:12px;color:#e69500;font-size:24px;}
+footer{text-align:center;font-size:12px;color:#666;padding:8px;}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts/map/js/world.js"></script>
+</head>
+<body>
+<h1>2026百色芒果消费城市动态流向</h1>
+<div id="flow-map"></div>
+<footer>本地演示页面｜竞赛提交请使用GeoScene Online原生故事地图</footer>
+<script>
+const chart = echarts.init(document.getElementById('flow-map'));
+const originCity = {name:"百色",lon:106.62,lat:23.90};
+const targetCities = [
+{ name: "广州", lon: 113.27, lat: 23.13 },
+{ name: "深圳", lon: 114.07, lat: 22.62 },
+{ name: "北京", lon: 116.40, lat: 39.90 },
+{ name: "哈尔滨", lon: 126.64, lat: 45.76 },
+{ name: "上海", lon: 121.47, lat: 31.23 },
+{ name: "南宁", lon: 108.32, lat: 22.82 },
+{ name: "西安", lon: 108.95, lat: 34.27 },
+{ name: "重庆", lon: 106.55, lat: 29.56 },
+{ name: "河内", lon: 105.85, lat: 21.02 },
+{ name: "新加坡", lon: 103.82, lat: 1.36 },
+{ name: "东京", lon: 139.71, lat: 35.69 },
+{ name: "首尔", lon: 126.98, lat: 37.57 },
+{ name: "莫斯科", lon: 37.62, lat: 55.75 }
+];
+const flowLines = targetCities.map(city=>{
+    return {
+        fromName:originCity.name,
+        toName:city.name,
+        coords:[[originCity.lon,originCity.lat],[city.lon,city.lat]]
+    };
+});
+const scatterData = [
+    { name: originCity.name, value: [originCity.lon, originCity.lat] },
+    ...targetCities.map(d=>({name:d.name,value:[d.lon,d.lat]}))
+];
+const option = {
+backgroundColor:"#ffffff",
+geo:{
+    type:"map",
+    map:"world",
+    zoom:3.4,
+    center:[108,28],
+    roam:true,
+    label:{
+        show:false, 
+    },
+    itemStyle:{
+        areaColor:"#f3f6fa",
+        borderColor:"#c8d2e0"
+    }
+},
+series:[
+    {
+        type:"lines",
+        zlevel:2,
+        effect:{
+            show:true,
+            period:5,
+            trailLength:0.2,
+            symbol:"arrow",
+            symbolSize:6
+        },
+        lineStyle:{
+            width:1.2,
+            curveness:0.22,
+            color:"#ffb326"
+        },
+        data:flowLines
+    },
+    {
+        type:"scatter",
+        coordinateSystem:"geo",
+        zlevel:5,
+        data:scatterData,
+        symbolSize:9,
+        itemStyle:{color:"#ff9f00"},
+        label:{
+            show:true,
+            color:"#222",
+            fontSize:11,
+            position:"right",
+            formatter:"{b}" 
+        }
+    }
+]
+};
+chart.setOption(option);
+window.addEventListener("resize",()=>chart.resize());
+</script>
+</body>
+</html>
